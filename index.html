@@ -1,283 +1,310 @@
-import React, { useState } from 'react';
-import { 
-  Activity, 
-  BatteryCharging, 
-  Flame, 
-  Utensils, 
-  Droplet, 
-  ChevronRight, 
-  Dumbbell, 
-  Coffee, 
-  Moon, 
-  Sun,
-  Calendar,
-  Trophy,
-  Footprints
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toby's Rugby Performance Dashboard</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Styles -->
+    <style>
+        body { background-color: #030712; color: white; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
 
-const NutritionDashboard = () => {
-  const [view, setView] = useState('schedule'); // 'dashboard' or 'schedule'
-  const [selectedDay, setSelectedDay] = useState(null); // For detail view in schedule
-  const [dashboardMode, setDashboardMode] = useState('heavy'); // 'heavy' or 'light' manual toggle
+<div id="root"></div>
 
-  // Nutrition Profiles (The Logic)
-  const profiles = {
-    heavy: {
-      title: "HEAVY FUEL",
-      subtitle: "Match / Heavy Training",
-      calories: 4014,
-      protein: 180,
-      carbs: 573,
-      fat: 111,
-      color: "bg-red-600",
-      lightColor: "bg-red-900/30",
-      textColor: "text-red-500",
-      borderColor: "border-red-600",
-      meals: [
-        { name: "Breakfast", food: "Porridge (100g), 3 Eggs, 2 Toast, Honey, Banana.", drink: "250ml Orange Juice", icon: <Sun size={20} /> },
-        { name: "Snack 1", food: "Large Bagel, Peanut Butter & Jam.", drink: "Whey Protein Shake", icon: <Coffee size={20} /> },
-        { name: "Lunch", food: "200g Chicken, 150g Pasta (dry wgt), Pesto.", drink: "Water / Cordial", icon: <Utensils size={20} /> },
-        { name: "Pre-Event", food: "300g Greek Yogurt, Granola, Honey.", drink: "500ml Isotonic Drink", icon: <Activity size={20} /> },
-        { name: "Dinner", food: "200g Lean Beef, 150g Rice, Avocado.", drink: "Water", icon: <Utensils size={20} /> },
-        { name: "Bedtime", food: "Protein Bar + Cereal.", drink: "500ml Whole Milk", icon: <Moon size={20} /> },
-      ]
-    },
-    light: {
-      title: "LIGHT FUEL",
-      subtitle: "Recovery / Technical",
-      calories: 3150,
-      protein: 190,
-      carbs: 350,
-      fat: 95,
-      color: "bg-blue-600",
-      lightColor: "bg-blue-900/30",
-      textColor: "text-blue-500",
-      borderColor: "border-blue-600",
-      meals: [
-        { name: "Breakfast", food: "Porridge (70g), 3 Eggs, 1 Toast, Berries.", drink: "Water / Black Coffee", icon: <Sun size={20} /> },
-        { name: "Snack 1", food: "Apple & Handful of Almonds.", drink: "Whey Protein Shake", icon: <Coffee size={20} /> },
-        { name: "Lunch", food: "200g Chicken, 75g Pasta, Large Salad.", drink: "Water", icon: <Utensils size={20} /> },
-        { name: "Pre-Event", food: "300g Greek Yogurt, Berries (No Granola).", drink: "Water", icon: <Activity size={20} /> },
-        { name: "Dinner", food: "200g Lean Beef, 300g Potato, Greens.", drink: "Water", icon: <Utensils size={20} /> },
-        { name: "Bedtime", food: "Casein Shake or Cottage Cheese.", drink: "Water (No Milk)", icon: <Moon size={20} /> },
-      ]
-    }
-  };
+<script type="text/babel">
 
-  // The Weekly Schedule Data
-  const weekSchedule = [
-    { day: "MON", fullDay: "Monday", type: "heavy", activity: "Training", icon: <Dumbbell size={24} />, note: "Fuel high for the week start." },
-    { day: "TUE", fullDay: "Tuesday", type: "light", activity: "Technical / Light", icon: <Activity size={24} />, note: "Focus on protein & recovery." },
-    { day: "WED", fullDay: "Wednesday", type: "heavy", activity: "GAME DAY", icon: <Trophy size={24} />, note: "Max carbs. Pre-match meal is critical." },
-    { day: "THU", fullDay: "Thursday", type: "light", activity: "Recovery", icon: <BatteryCharging size={24} />, note: "Reduce inflammation. Hydrate." },
-    { day: "FRI", fullDay: "Friday", type: "heavy", activity: "Heavy Training", icon: <Dumbbell size={24} />, note: "Load up for heavy lifting session." },
-    { day: "SAT", fullDay: "Saturday", type: "light", activity: "Runs / Cardio", icon: <Footprints size={24} />, note: "Lighter carbs, timing around run." },
-    { day: "SUN", fullDay: "Sunday", type: "light", activity: "Rest", icon: <Moon size={24} />, note: "Complete rest. Low carb, high veg." },
-  ];
+    // --- ICONS (Inline SVGs to remove external dependencies) ---
+    const IconBase = ({ children, size = 24, className = "" }) => (
+        <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+            {children}
+        </svg>
+    );
 
-  // Helper to get current profile data
-  const getProfile = () => {
-    if (view === 'schedule' && selectedDay) {
-      return profiles[selectedDay.type];
-    }
-    return profiles[dashboardMode];
-  };
+    const Sun = (props) => <IconBase {...props}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></IconBase>;
+    const Moon = (props) => <IconBase {...props}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></IconBase>;
+    const Coffee = (props) => <IconBase {...props}><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></IconBase>;
+    const Utensils = (props) => <IconBase {...props}><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></IconBase>;
+    const Activity = (props) => <IconBase {...props}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></IconBase>;
+    const Dumbbell = (props) => <IconBase {...props}><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></IconBase>;
+    const Trophy = (props) => <IconBase {...props}><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></IconBase>;
+    const Footprints = (props) => <IconBase {...props}><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 11 3.8 11 8c0 1.25-.51 2-1.25 2H10c-1 0-1 4 2 4h1c1.16 0 2.01.82 2.08 1.98l.04 4a2 2 0 0 1-2 2h-3c-1.35 0-2.17-1.2-2.08-2.54L8.21 18H5a1 1 0 0 1-1-1Z"/><path d="M14.5 4c2.5 0 3.5 1.5 3.5 4 0 1.25-.5 2-1.25 2H16c-1 0-1 4 2 4h1c1.16 0 2.01.82 2.08 1.98l.04 4a2 2 0 0 1-2 2h-3c-1.35 0-2.17-1.2-2.08-2.54L14.21 18H12a1 1 0 0 1-1-1v-2.38C11 11.5 10 10.5 10 8c0-2.5 1-4 3.5-4Z"/></IconBase>;
+    const BatteryCharging = (props) => <IconBase {...props}><path d="M15 7h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/><path d="M6 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1"/><path d="m11 7-3 5h4l-3 5"/><line x1="22" x2="22" y1="11" y2="13"/></IconBase>;
+    const Flame = (props) => <IconBase {...props}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.1.2-2.2.5-3.3.3-1.12.5-2.2.5-3.29 0-2.2-1-4.29-2-6.4 3.3 2.9 6.8 5.2 6 9.49Z"/></IconBase>;
+    const Droplet = (props) => <IconBase {...props}><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></IconBase>;
+    const Calendar = (props) => <IconBase {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></IconBase>;
+    const ChevronRight = (props) => <IconBase {...props}><path d="m9 18 6-6-6-6"/></IconBase>;
 
-  const current = getProfile();
+    // --- MAIN APPLICATION COMPONENT ---
+    const NutritionDashboard = () => {
+      const [view, setView] = React.useState('schedule');
+      const [selectedDay, setSelectedDay] = React.useState(null);
+      const [dashboardMode, setDashboardMode] = React.useState('heavy');
 
-  // Component: Macro Bar
-  const MacroBar = ({ label, value, max, color }) => (
-    <div className="mb-4">
-      <div className="flex justify-between text-sm font-bold text-gray-400 mb-1">
-        <span>{label}</span>
-        <span>{value}g</span>
-      </div>
-      <div className="h-3 w-full bg-gray-800 rounded-full overflow-hidden">
-        <div 
-          className={`h-full ${color} transition-all duration-500 ease-in-out`} 
-          style={{ width: `${(value / max) * 100}%` }}
-        ></div>
-      </div>
-    </div>
-  );
+      const profiles = {
+        heavy: {
+          title: "HEAVY FUEL",
+          subtitle: "Match / Heavy Training",
+          calories: 4014,
+          protein: 180,
+          carbs: 573,
+          fat: 111,
+          color: "bg-red-600",
+          lightColor: "bg-red-900/30",
+          textColor: "text-red-500",
+          borderColor: "border-red-600",
+          meals: [
+            { name: "Breakfast", food: "Porridge (100g), 3 Eggs, 2 Toast, Honey, Banana.", drink: "250ml Orange Juice", icon: <Sun size={20} /> },
+            { name: "Snack 1", food: "Large Bagel, Peanut Butter & Jam.", drink: "Whey Protein Shake", icon: <Coffee size={20} /> },
+            { name: "Lunch", food: "200g Chicken, 150g Pasta (dry wgt), Pesto.", drink: "Water / Cordial", icon: <Utensils size={20} /> },
+            { name: "Pre-Event", food: "300g Greek Yogurt, Granola, Honey.", drink: "500ml Isotonic Drink", icon: <Activity size={20} /> },
+            { name: "Dinner", food: "200g Lean Beef, 150g Rice, Avocado.", drink: "Water", icon: <Utensils size={20} /> },
+            { name: "Bedtime", food: "Protein Bar + Cereal.", drink: "500ml Whole Milk", icon: <Moon size={20} /> },
+          ]
+        },
+        light: {
+          title: "LIGHT FUEL",
+          subtitle: "Recovery / Technical",
+          calories: 3150,
+          protein: 190,
+          carbs: 350,
+          fat: 95,
+          color: "bg-blue-600",
+          lightColor: "bg-blue-900/30",
+          textColor: "text-blue-500",
+          borderColor: "border-blue-600",
+          meals: [
+            { name: "Breakfast", food: "Porridge (70g), 3 Eggs, 1 Toast, Berries.", drink: "Water / Black Coffee", icon: <Sun size={20} /> },
+            { name: "Snack 1", food: "Apple & Handful of Almonds.", drink: "Whey Protein Shake", icon: <Coffee size={20} /> },
+            { name: "Lunch", food: "200g Chicken, 75g Pasta, Large Salad.", drink: "Water", icon: <Utensils size={20} /> },
+            { name: "Pre-Event", food: "300g Greek Yogurt, Berries (No Granola).", drink: "Water", icon: <Activity size={20} /> },
+            { name: "Dinner", food: "200g Lean Beef, 300g Potato, Greens.", drink: "Water", icon: <Utensils size={20} /> },
+            { name: "Bedtime", food: "Casein Shake or Cottage Cheese.", drink: "Water (No Milk)", icon: <Moon size={20} /> },
+          ]
+        }
+      };
 
-  return (
-    <div className="min-h-screen bg-gray-950 text-white font-sans p-4 md:p-8 flex justify-center">
-      <div className="max-w-5xl w-full">
-        
-        {/* Header */}
-        <header className="mb-8 flex flex-col md:flex-row justify-between items-center border-b border-gray-800 pb-6 gap-4">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase mb-1 flex items-center gap-3">
-              <span className="text-red-600">GENGE</span> PROTOCOL
-            </h1>
-            <p className="text-gray-500 text-sm">Toby's High Performance Nutrition System</p>
+      const weekSchedule = [
+        { day: "MON", fullDay: "Monday", type: "heavy", activity: "Training", icon: <Dumbbell size={24} />, note: "Fuel high for the week start." },
+        { day: "TUE", fullDay: "Tuesday", type: "light", activity: "Technical / Light", icon: <Activity size={24} />, note: "Focus on protein & recovery." },
+        { day: "WED", fullDay: "Wednesday", type: "heavy", activity: "GAME DAY", icon: <Trophy size={24} />, note: "Max carbs. Pre-match meal is critical." },
+        { day: "THU", fullDay: "Thursday", type: "light", activity: "Recovery", icon: <BatteryCharging size={24} />, note: "Reduce inflammation. Hydrate." },
+        { day: "FRI", fullDay: "Friday", type: "heavy", activity: "Heavy Training", icon: <Dumbbell size={24} />, note: "Load up for heavy lifting session." },
+        { day: "SAT", fullDay: "Saturday", type: "light", activity: "Runs / Cardio", icon: <Footprints size={24} />, note: "Lighter carbs, timing around run." },
+        { day: "SUN", fullDay: "Sunday", type: "light", activity: "Rest", icon: <Moon size={24} />, note: "Complete rest. Low carb, high veg." },
+      ];
+
+      const getProfile = () => {
+        if (view === 'schedule' && selectedDay) {
+          return profiles[selectedDay.type];
+        }
+        return profiles[dashboardMode];
+      };
+
+      const current = getProfile();
+
+      const MacroBar = ({ label, value, max, color }) => (
+        <div className="mb-4">
+          <div className="flex justify-between text-sm font-bold text-gray-400 mb-1">
+            <span>{label}</span>
+            <span>{value}g</span>
           </div>
-
-          {/* View Toggles */}
-          <div className="bg-gray-900 p-1 rounded-lg flex border border-gray-800">
-            <button 
-              onClick={() => { setView('schedule'); setSelectedDay(null); }}
-              className={`px-4 py-2 rounded-md font-bold text-sm flex items-center gap-2 transition-all ${view === 'schedule' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}
-            >
-              <Calendar size={16} /> WEEK VIEW
-            </button>
-            <button 
-              onClick={() => setView('dashboard')}
-              className={`px-4 py-2 rounded-md font-bold text-sm flex items-center gap-2 transition-all ${view === 'dashboard' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}
-            >
-              <Utensils size={16} /> MEAL BUILDER
-            </button>
+          <div className="h-3 w-full bg-gray-800 rounded-full overflow-hidden">
+            <div 
+              className={`h-full ${color} transition-all duration-500 ease-in-out`} 
+              style={{ width: `${(value / max) * 100}%` }}
+            ></div>
           </div>
-        </header>
+        </div>
+      );
 
-        {/* --- SCHEDULE VIEW --- */}
-        {view === 'schedule' && !selectedDay && (
-          <div className="animate-fade-in">
-            <h2 className="text-xl font-bold text-gray-400 mb-6 uppercase tracking-widest">Weekly Structure</h2>
-            <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
-              {weekSchedule.map((day, idx) => (
-                <div 
-                  key={idx}
-                  onClick={() => setSelectedDay(day)}
-                  className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all hover:scale-105 active:scale-95 group
-                    ${day.type === 'heavy' 
-                      ? 'bg-gray-900 border-red-900/50 hover:border-red-500' 
-                      : 'bg-gray-900 border-blue-900/50 hover:border-blue-500'}`}
-                >
-                  <div className={`absolute top-0 left-0 w-full h-1 ${day.type === 'heavy' ? 'bg-red-600' : 'bg-blue-600'} rounded-t-xl`}></div>
-                  
-                  <div className="text-center mb-3 mt-2">
-                    <span className="text-xs font-black text-gray-500 tracking-widest">{day.day}</span>
-                  </div>
-                  
-                  <div className="flex justify-center mb-3 text-white group-hover:text-gray-200">
-                    {day.icon}
-                  </div>
-
-                  <div className="text-center">
-                    <div className="font-bold text-sm leading-tight mb-1">{day.activity}</div>
-                    <div className={`text-[10px] uppercase font-bold px-2 py-1 rounded inline-block
-                      ${day.type === 'heavy' ? 'bg-red-900/40 text-red-400' : 'bg-blue-900/40 text-blue-400'}`}>
-                      {day.type === 'heavy' ? 'High Carb' : 'Low Carb'}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Legend / Info */}
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-gray-900 rounded-xl p-6 border-l-4 border-red-600">
-                <h3 className="font-bold text-red-500 flex items-center gap-2 mb-2"><Flame size={18}/> HEAVY DAYS (Mon, Wed, Fri)</h3>
-                <p className="text-sm text-gray-400">
-                  Focus is on <span className="text-white font-bold">4000+ Calories</span>. These days fuel the work. 
-                  Wednesday is specifically tailored for Game Day timing (pre-match meal 3hrs before kick-off).
-                </p>
-              </div>
-              <div className="bg-gray-900 rounded-xl p-6 border-l-4 border-blue-600">
-                <h3 className="font-bold text-blue-500 flex items-center gap-2 mb-2"><BatteryCharging size={18}/> LIGHT DAYS (Tue, Thu, Sat, Sun)</h3>
-                <p className="text-sm text-gray-400">
-                  Focus is on <span className="text-white font-bold">~3100 Calories</span>. We drop the 'easy carbs' (juice, bagels) to prevent fat gain while keeping protein high for repair.
-                </p>
-              </div>
-            </div>
+      return (
+        <div className="min-h-screen bg-gray-950 text-white font-sans p-4 md:p-8 flex justify-center">
+          <div className="max-w-5xl w-full">
             
-            <div className="mt-8 text-center text-gray-600 text-sm">
-              Click on any day above to see the specific meal plan.
-            </div>
-          </div>
-        )}
+            {/* Header */}
+            <header className="mb-8 flex flex-col md:flex-row justify-between items-center border-b border-gray-800 pb-6 gap-4">
+              <div>
+                <h1 className="text-3xl md:text-4xl font-black italic tracking-tighter uppercase mb-1 flex items-center gap-3">
+                  <span className="text-red-600">GENGE</span> PROTOCOL
+                </h1>
+                <p className="text-gray-500 text-sm">Toby's High Performance Nutrition System</p>
+              </div>
 
-        {/* --- DETAIL / DASHBOARD VIEW --- */}
-        {(view === 'dashboard' || selectedDay) && (
-          <div className="animate-fade-in">
-            
-            {/* Context Header if in Schedule Mode */}
-            {selectedDay && (
-              <div className="mb-6 flex items-center gap-4">
+              {/* View Toggles */}
+              <div className="bg-gray-900 p-1 rounded-lg flex border border-gray-800">
                 <button 
-                  onClick={() => setSelectedDay(null)}
-                  className="bg-gray-800 hover:bg-gray-700 p-2 rounded-full transition-colors"
+                  onClick={() => { setView('schedule'); setSelectedDay(null); }}
+                  className={`px-4 py-2 rounded-md font-bold text-sm flex items-center gap-2 transition-all ${view === 'schedule' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}
                 >
-                  <ChevronRight className="rotate-180" />
+                  <Calendar size={16} className="mr-2 inline" /> WEEK VIEW
                 </button>
-                <div>
-                  <h2 className="text-2xl font-bold text-white">{selectedDay.fullDay}</h2>
-                  <span className="text-gray-400 text-sm">{selectedDay.activity} • {selectedDay.note}</span>
-                </div>
+                <button 
+                  onClick={() => setView('dashboard')}
+                  className={`px-4 py-2 rounded-md font-bold text-sm flex items-center gap-2 transition-all ${view === 'dashboard' ? 'bg-gray-700 text-white' : 'text-gray-400 hover:text-white'}`}
+                >
+                  <Utensils size={16} className="mr-2 inline" /> MEAL BUILDER
+                </button>
               </div>
-            )}
+            </header>
 
-            {/* Manual Toggle if in Dashboard Mode */}
-            {view === 'dashboard' && (
-              <div className="flex justify-center mb-8">
-                 <div className="bg-gray-900 p-1 rounded-xl flex border border-gray-800">
-                  <button 
-                    onClick={() => setDashboardMode('heavy')}
-                    className={`px-6 py-2 rounded-lg font-bold flex items-center gap-2 transition-all ${dashboardMode === 'heavy' ? 'bg-red-600 text-white' : 'text-gray-400 hover:text-white'}`}
-                  >
-                    <Flame size={18} /> HEAVY
-                  </button>
-                  <button 
-                    onClick={() => setDashboardMode('light')}
-                    className={`px-6 py-2 rounded-lg font-bold flex items-center gap-2 transition-all ${dashboardMode === 'light' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
-                  >
-                    <Droplet size={18} /> LIGHT
-                  </button>
-                </div>
-              </div>
-            )}
+            {/* --- SCHEDULE VIEW --- */}
+            {view === 'schedule' && !selectedDay && (
+              <div className="animate-fade-in">
+                <h2 className="text-xl font-bold text-gray-400 mb-6 uppercase tracking-widest">Weekly Structure</h2>
+                <div className="grid grid-cols-1 md:grid-cols-7 gap-4">
+                  {weekSchedule.map((day, idx) => (
+                    <div 
+                      key={idx}
+                      onClick={() => setSelectedDay(day)}
+                      className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all hover:scale-105 active:scale-95 group
+                        ${day.type === 'heavy' 
+                          ? 'bg-gray-900 border-red-900/50 hover:border-red-500' 
+                          : 'bg-gray-900 border-blue-900/50 hover:border-blue-500'}`}
+                    >
+                      <div className={`absolute top-0 left-0 w-full h-1 ${day.type === 'heavy' ? 'bg-red-600' : 'bg-blue-600'} rounded-t-xl`}></div>
+                      
+                      <div className="text-center mb-3 mt-2">
+                        <span className="text-xs font-black text-gray-500 tracking-widest">{day.day}</span>
+                      </div>
+                      
+                      <div className="flex justify-center mb-3 text-white group-hover:text-gray-200">
+                        {day.icon}
+                      </div>
 
-            {/* Main Stats Card */}
-            <div className={`bg-gray-800 rounded-2xl p-6 md:p-8 border-t-4 ${current.borderColor} shadow-2xl mb-8`}>
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-                <div>
-                  <h2 className={`text-2xl font-black uppercase ${current.textColor} flex items-center gap-2`}>
-                    {current.title}
-                  </h2>
-                  <p className="text-gray-400 mt-1">{current.subtitle}</p>
-                </div>
-                <div className="mt-4 md:mt-0 text-right">
-                  <div className="text-5xl font-black tracking-tight">{current.calories}</div>
-                  <div className="text-gray-500 text-sm uppercase font-bold tracking-widest">Kcal Target</div>
-                </div>
-              </div>
-
-              {/* Macros */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <MacroBar label="PROTEIN" value={current.protein} max={250} color="bg-indigo-500" />
-                <MacroBar label="CARBOHYDRATES" value={current.carbs} max={600} color="bg-yellow-500" />
-                <MacroBar label="FATS" value={current.fat} max={150} color="bg-green-500" />
-              </div>
-            </div>
-
-            {/* Meal Plan List */}
-            <div className="grid gap-4">
-              {current.meals.map((meal, index) => (
-                <div key={index} className="bg-gray-900 rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center gap-4 border border-gray-800 hover:border-gray-600 transition-colors">
-                  <div className={`p-3 rounded-full shrink-0 ${current.lightColor} ${current.textColor}`}>
-                    {meal.icon}
-                  </div>
-                  <div className="flex-grow">
-                    <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">{meal.name}</div>
-                    <div className="font-medium text-lg text-white">{meal.food}</div>
-                  </div>
-                  {meal.drink && (
-                    <div className={`text-xs md:text-sm font-bold px-3 py-1 md:px-4 md:py-2 rounded-lg bg-gray-950 border border-gray-800 shrink-0 text-gray-300`}>
-                      {meal.drink}
+                      <div className="text-center">
+                        <div className="font-bold text-sm leading-tight mb-1">{day.activity}</div>
+                        <div className={`text-[10px] uppercase font-bold px-2 py-1 rounded inline-block
+                          ${day.type === 'heavy' ? 'bg-red-900/40 text-red-400' : 'bg-blue-900/40 text-blue-400'}`}>
+                          {day.type === 'heavy' ? 'High Carb' : 'Low Carb'}
+                        </div>
+                      </div>
                     </div>
-                  )}
+                  ))}
                 </div>
-              ))}
-            </div>
+
+                {/* Legend */}
+                <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-gray-900 rounded-xl p-6 border-l-4 border-red-600">
+                    <h3 className="font-bold text-red-500 flex items-center gap-2 mb-2"><Flame size={18}/> HEAVY DAYS (Mon, Wed, Fri)</h3>
+                    <p className="text-sm text-gray-400">
+                      Focus is on <span className="text-white font-bold">4000+ Calories</span>. These days fuel the work. 
+                      Wednesday is specifically tailored for Game Day timing.
+                    </p>
+                  </div>
+                  <div className="bg-gray-900 rounded-xl p-6 border-l-4 border-blue-600">
+                    <h3 className="font-bold text-blue-500 flex items-center gap-2 mb-2"><BatteryCharging size={18}/> LIGHT DAYS (Tue, Thu, Sat, Sun)</h3>
+                    <p className="text-sm text-gray-400">
+                      Focus is on <span className="text-white font-bold">~3100 Calories</span>. Drop the 'easy carbs' to prevent fat gain while keeping protein high.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* --- DETAIL / DASHBOARD VIEW --- */}
+            {(view === 'dashboard' || selectedDay) && (
+              <div className="animate-fade-in">
+                
+                {selectedDay && (
+                  <div className="mb-6 flex items-center gap-4">
+                    <button 
+                      onClick={() => setSelectedDay(null)}
+                      className="bg-gray-800 hover:bg-gray-700 p-2 rounded-full transition-colors"
+                    >
+                      <ChevronRight className="rotate-180" size={24} />
+                    </button>
+                    <div>
+                      <h2 className="text-2xl font-bold text-white">{selectedDay.fullDay}</h2>
+                      <span className="text-gray-400 text-sm">{selectedDay.activity} • {selectedDay.note}</span>
+                    </div>
+                  </div>
+                )}
+
+                {view === 'dashboard' && (
+                  <div className="flex justify-center mb-8">
+                     <div className="bg-gray-900 p-1 rounded-xl flex border border-gray-800">
+                      <button 
+                        onClick={() => setDashboardMode('heavy')}
+                        className={`px-6 py-2 rounded-lg font-bold flex items-center gap-2 transition-all ${dashboardMode === 'heavy' ? 'bg-red-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                      >
+                        <Flame size={18} className="mr-2 inline"/> HEAVY
+                      </button>
+                      <button 
+                        onClick={() => setDashboardMode('light')}
+                        className={`px-6 py-2 rounded-lg font-bold flex items-center gap-2 transition-all ${dashboardMode === 'light' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white'}`}
+                      >
+                        <Droplet size={18} className="mr-2 inline"/> LIGHT
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                <div className={`bg-gray-800 rounded-2xl p-6 md:p-8 border-t-4 ${current.borderColor} shadow-2xl mb-8`}>
+                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <div>
+                      <h2 className={`text-2xl font-black uppercase ${current.textColor} flex items-center gap-2`}>
+                        {current.title}
+                      </h2>
+                      <p className="text-gray-400 mt-1">{current.subtitle}</p>
+                    </div>
+                    <div className="mt-4 md:mt-0 text-right">
+                      <div className="text-5xl font-black tracking-tight">{current.calories}</div>
+                      <div className="text-gray-500 text-sm uppercase font-bold tracking-widest">Kcal Target</div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <MacroBar label="PROTEIN" value={current.protein} max={250} color="bg-indigo-500" />
+                    <MacroBar label="CARBOHYDRATES" value={current.carbs} max={600} color="bg-yellow-500" />
+                    <MacroBar label="FATS" value={current.fat} max={150} color="bg-green-500" />
+                  </div>
+                </div>
+
+                <div className="grid gap-4">
+                  {current.meals.map((meal, index) => (
+                    <div key={index} className="bg-gray-900 rounded-xl p-5 flex flex-col md:flex-row items-start md:items-center gap-4 border border-gray-800 hover:border-gray-600 transition-colors">
+                      <div className={`p-3 rounded-full shrink-0 ${current.lightColor} ${current.textColor}`}>
+                        {meal.icon}
+                      </div>
+                      <div className="flex-grow">
+                        <div className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-1">{meal.name}</div>
+                        <div className="font-medium text-lg text-white">{meal.food}</div>
+                      </div>
+                      {meal.drink && (
+                        <div className={`text-xs md:text-sm font-bold px-3 py-1 md:px-4 md:py-2 rounded-lg bg-gray-950 border border-gray-800 shrink-0 text-gray-300`}>
+                          {meal.drink}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+              </div>
+            )}
 
           </div>
-        )}
+        </div>
+      );
+    };
 
-      </div>
-    </div>
-  );
-};
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<NutritionDashboard />);
 
-export default NutritionDashboard;
+</script>
+</body>
+</html>
